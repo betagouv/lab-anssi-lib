@@ -33,10 +33,16 @@ const construisResultat = (analyse: ResultatsAxe): ProblemeAccessibilite[] =>
 export const messageDErreur = (problemes: ProblemeAccessibilite[]) =>
   `${JSON.stringify(problemes, null, 2)}\n n'est pas vide.`;
 
-const verifieQueLaPageNEstPasUneErreur = async (page: Page) => {
+const verifieLeStatutHttpDeLaPage = async (page: Page, statutAttendu?: number) => {
   const statutHttp = await page.evaluate(
     () => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.responseStatus ?? 0
   );
+  if (statutAttendu !== undefined) {
+    expect(statutHttp, `La page ${page.url()} a répondu ${statutHttp} au lieu de ${statutAttendu}.`).toBe(
+      statutAttendu
+    );
+    return;
+  }
   expect(
     statutHttp,
     `La page ${page.url()} a répondu ${statutHttp} : on analyserait une page d'erreur au lieu de la page attendue.`
@@ -73,11 +79,17 @@ export const attendsQueLaPageSoitImmobile = async (page: Page) => {
   );
 };
 
+export type OptionsAnalyse = {
+  // Statut HTTP attendu pour analyser une page d'erreur (ex. 404). Par défaut, tout statut d'erreur fait échouer.
+  statutAttendu?: number;
+};
+
 export const problemesDAccessibiliteDeLaPage = async (
   configuration: ConfigurationAccessibilite,
-  page: Page
+  page: Page,
+  options: OptionsAnalyse = {}
 ): Promise<ProblemeAccessibilite[]> => {
-  await verifieQueLaPageNEstPasUneErreur(page);
+  await verifieLeStatutHttpDeLaPage(page, options.statutAttendu);
 
   await attendsQueLaPageSoitImmobile(page);
 

@@ -1,5 +1,6 @@
 export { type ConfigurationAccessibilite } from './configuration';
 export {
+  type OptionsAnalyse,
   type ProblemeAccessibilite,
   attendsQueLaPageSoitImmobile,
   messageDErreur,
