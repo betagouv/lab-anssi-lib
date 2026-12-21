@@ -34,7 +34,9 @@
   },
   "pnpm": {
     "overrides": {
-      "qs": "~6.16.0"
+      "qs": "~6.16.0",
+      "body-parser@2": "^2.4.0",
+      "path-to-regexp@8": "^8.4.2"
     }
   },
   "devDependencies": {
